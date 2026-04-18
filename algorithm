@@ -1,0 +1,578 @@
+/******************************************************************************
+
+                              Online C++ Compiler.
+               Code, Compile, Run and Debug C++ program online.
+Write your code in this editor and press "Run" button to compile and execute it.
+
+*******************************************************************************/
+
+#include <iostream>
+#include<string>
+#include<cmath>
+#include<stack>
+#include<cctype>
+#include<limits>
+using namespace std;
+struct Node {
+    string name;
+    Node* next;
+};
+
+Node* head = NULL;
+
+// INSERT (alphabetical reservation)
+void reserveTicket(string name)
+{
+    Node* newNode = new Node();
+    newNode->name = name;
+    newNode->next = NULL;
+
+    if(head == NULL || name < head->name)
+    {
+        newNode->next = head;
+        head = newNode;
+        return;
+    }
+
+    Node* temp = head;
+
+    while(temp->next != NULL && temp->next->name < name)
+    {
+        temp = temp->next;
+    }
+
+    newNode->next = temp->next;
+    temp->next = newNode;
+}
+
+// DELETE 
+void cancelTicket(string name)
+{
+    if(head == NULL)
+    {
+        cout << "No passengers\n";
+        return;
+    }
+
+    Node* temp = head;
+    Node* prev = NULL;
+
+    if(head->name == name)
+    {
+        head = head->next;
+        delete temp;
+        cout << "Cancelled successfully\n";
+        return;
+    }
+
+    while(temp != NULL && temp->name != name)
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    if(temp == NULL)
+    {
+        cout << "Passenger not found\n";
+        return;
+    }
+
+    prev->next = temp->next;
+    delete temp;
+
+    cout << "Cancelled successfully\n";
+}
+
+// SEARCH
+void checkPassenger(string name)
+{
+    Node* temp = head;
+
+    while(temp != NULL)
+    {
+        if(temp->name == name)
+        {
+            cout << name << " has a reserved ticket\n";
+            return;
+        }
+        temp = temp->next;
+    }
+
+    cout << "No reservation found\n";
+}
+
+// DISPLAY
+void display()
+{
+    if(head == NULL)
+    {
+        cout << "No passengers booked\n";
+        return;
+    }
+
+    Node* temp = head;
+
+    cout << "Passenger List (Alphabetical):\n";
+    while(temp != NULL)
+    {
+        cout << temp->name << endl;
+        temp = temp->next;
+    }}
+    // stack ADT
+    bool isOperator(char c)
+{
+    return (c == '+' || c == '-' || c == '*' || c == '/' || c == '^');
+}
+
+// precedence for infix → postfix
+int precedence(char c)
+{
+    if(c == '^') return 3;
+    if(c == '*' || c == '/') return 2;
+    if(c == '+' || c == '-') return 1;
+    return -1;
+}  // infix
+string infixToPostfix(string infix)
+{
+    stack<char> st;
+    string postfix = "";
+
+    for(int i = 0; i < infix.length(); i++)
+    {
+        char c = infix[i];
+
+        // operand
+        if((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || isdigit(c))
+        {
+            postfix += c;
+            postfix += " ";
+        }
+
+        // (
+        else if(c == '(')
+        {
+            st.push(c);
+        }
+
+        // )
+        else if(c == ')')
+        {
+            while(!st.empty() && st.top() != '(')
+            {
+                postfix += st.top();
+                postfix += " ";
+                st.pop();
+            }
+            st.pop();
+        }
+
+        // operator
+        else if(isOperator(c))
+        {
+            while(!st.empty() && precedence(st.top()) >= precedence(c))
+            {
+                postfix += st.top();
+                postfix += " ";
+                st.pop();
+            }
+            st.push(c);
+        }
+    }
+
+    // remaining stack
+    while(!st.empty())
+    {
+        postfix += st.top();
+        postfix += " ";
+        st.pop();
+    }
+
+    return postfix;
+}
+// [postfix]
+int applyOp(int a, int b, char op)
+{
+    switch(op)
+    {
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+        case '/': return a / b;
+        case '^': return pow(a, b);
+    }
+    return 0;
+}
+
+int evaluatePostfix(string exp)
+{
+    stack<int> st;
+    string num = "";
+
+    for(int i = 0; i < exp.length(); i++)
+    {
+        char c = exp[i];
+
+        if(c == ' ')
+            continue;
+
+        // number handling
+        if(isdigit(c))
+        {
+            st.push(c - '0');
+        }
+
+        // operator
+        else if(isOperator(c))
+        {
+            int b = st.top(); st.pop();
+            int a = st.top(); st.pop();
+
+            st.push(applyOp(a, b, c));
+        }
+    }
+
+    return st.top();
+}
+// factorial
+long long factorial(int m){
+    if(m==0||m==1)
+        return 1;
+      return m*factorial(m-1);
+    
+ }
+// Fibonacci
+
+long long fib[100];  // memo array
+
+long long fibonacci(int n)
+{
+    if(n == 0) return 0;
+    if(n == 1) return 1;
+
+    if(fib[n] != -1)
+        return fib[n];
+
+    fib[n] = fibonacci(n - 1) + fibonacci(n - 2);
+    return fib[n];
+}
+
+/* ================= TOWER OF HANOI ================= */
+
+void towerOfHanoi(int n, char from, char to, char aux)
+{
+    if(n == 1)
+    {
+        cout << "Move disk 1 from " << from << " to " << to << endl;
+        return;
+    }
+
+    towerOfHanoi(n - 1, from, aux, to);
+
+    cout << "Move disk " << n << " from " << from << " to " << to << endl;
+
+    towerOfHanoi(n - 1, aux, to, from);
+}
+//INT MAIN.
+int main()
+{ int arr[20];
+int numel;
+int key;
+int choice;
+cout<<"======ALL MENU PROGRAM!=======\n";
+do{ cout<<"\nif you want to Exit the program press 0, unless continue program with your correct choice"<<
+"\n 1.for deletion\n 2.for insertion \n 3.for searching \n "<<
+"4.merging \n 5.sorting \n 6.ticket reservation program\n"
+<<" 7.stack \n 8.Recursion \n 0.Exit\n";
+cin>>choice;
+switch(choice){ // here added.
+case 1:
+    { cout<<"enter the number of elements:\n";
+cin>>numel;
+cout<<"Enter the elements:";
+for(int i=0;i<numel;i++){
+    cin>>arr[i];
+}
+cout<<"Elements are:\n";
+for(int i=0;i<numel;i++){
+    cout<<"arr ["<<i<<"] = "<<arr[i]<<"\n";
+}
+int pos;
+cout<<"Enter element number to delete: \n";
+cin>>pos;
+
+if(pos>=1&&pos<=numel){
+    for(int i=pos-1;i<numel-1;i++){
+        arr[i]=arr[i+1];
+    }
+    numel--;
+    cout<<"Array after deletion:\n";
+    for(int i=0;i<numel;i++){
+        cout<<"arr ["<<i<<"] ="<<arr[i]<<"\n";
+    }
+}
+else
+{cout<<"you enter the position greater than number of element:";
+} } break;
+// INSERTION
+case 2:
+{
+cout<<"for insertion: \n";
+int a;
+cout<<"Enter number of elements: ";
+cin>>numel;
+cout<<"Enter Elements:";
+for(int i=0;i<numel;i++){
+    cin>>arr[i];
+}
+cout<<"Elements are: \n";
+for(int i=0;i<numel;i++){
+    cout<<" arr["<<i<<"] ="<<arr[i]<<"\n";
+     a=arr[i];
+} 
+for(int i=5; i<=5;i++)
+{cout<<" arr["<<i<<"] ="<<a<<"\n";}
+//int arr[];
+int posi;
+int num;
+cout<<"Enter element and position to insert at: \n";
+cin>>num>>posi;
+if(posi>=1&&posi<=numel){
+    for(int i=1;i<=numel;i++){
+      if(i==posi){
+          arr[i-1]=num;
+      } 
+    }
+  
+
+} else //cout<<"your position is invalid!";
+{cout<<"position you entered is higher than number of element you have:";}
+  for(int i=0;i<numel;i++){
+    cout<<"arr ["<<i<<"] ="<<arr[i]<<"\n";} } 
+    break;
+     //SEARCHING  cout<<"FOR SEARCHING: \n";
+  case 3:
+  {  cout<<"Enter ten elements of arrays by ascending order:\n";
+    for(int i=0;i<10;i++){
+        cin>>arr[i];
+    }
+    cout<<"Enter element to search:";
+cin>>key;
+int low=0;
+int high=9;
+int found=0;
+
+while(low<=high){
+    int mid= (low+high)/2;
+  //  for(int i=0; i<10;i++){
+        if(key==arr[mid]){
+          found=1;
+          cout<<"Element found at index "<<mid;
+            break;
+           
+           // return;
+        } else if(key<arr[mid]){
+            high=mid-1;
+        } else 
+        low=mid+1;
+}
+    if(found==0){
+          cout<<"Element not found!";
+    }
+      cout<<"\n";
+  }
+    break;
+//MERGE
+  case 4:{  int arr1[5], arr2[5], merge[10];
+    int i, j, k;
+
+    cout << "Enter 5 elements of first array:\n";
+    for(i = 0; i < 5; i++){
+        cin >> arr1[i];
+    }
+
+    cout << "Enter 5 elements of second array:\n";
+    for(i = 0; i < 5; i++){
+        cin >> arr2[i];
+    }
+
+    i = 0;
+    j = 0;
+    k = 0;
+
+    // Merge two arrays (ascending)
+    while(i < 5 && j < 5){
+        if(arr1[i] < arr2[j]){
+            merge[k++] = arr1[i++];
+        } else {
+            merge[k++] = arr2[j++];
+        }
+    }
+
+    while(i < 5){
+        merge[k++] = arr1[i++];
+    }
+
+    while(j < 5){
+        merge[k++] = arr2[j++];
+    }
+
+    cout << "Merged array is:\n";
+    for(i = 0; i < 10; i++){
+        cout << merge[i] << " ";
+    } cout<<"\n";
+}
+break;
+case 5:{
+// for sorting
+ cout << "\n Enter five Elements: ";
+    for(int i = 0; i < 5; i++){
+        cin >> arr[i];
+    }
+
+    // Simple sorting (ascending)
+    for(int i = 0; i < 5; i++){
+        for(int j = i + 1; j < 5; j++){
+            if(arr[i] > arr[j]){
+                int temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+    }
+
+    cout << "Sorted Elements are: ";
+    for(int i = 0; i < 5; i++){
+        cout << arr[i] << " ";
+    } cout<<"\n";
+}
+break;
+case 6:{
+    //  for ticket program.
+ 
+    string name;
+
+    while(true)
+    {
+        cout << "\n===== AIRLINE MENU =====\n";
+        cout << "1. Reserve Ticket\n";
+        cout << "2. Cancel Ticket\n";
+        cout << "3. Check Passenger\n";
+        cout << "4. Display Passengers\n";
+        cout << "5. Exit\n";
+
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch(choice)
+        {
+            case 1:
+                cout << "Enter name: ";
+                cin >> name;
+                reserveTicket(name);
+                break;
+
+            case 2:
+                cout << "Enter name to cancel: ";
+                cin >> name;
+                cancelTicket(name);
+                break;
+
+            case 3:
+                cout << "Enter name to check: ";
+                cin >> name;
+                checkPassenger(name);
+                break;
+
+            case 4:
+                display();
+                break;
+
+            case 5:
+                cout << "Exiting program...\n";
+                return 0;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+    }
+
+} break;
+ case 7:
+        {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            string infix = "A+B-(C*D-E+F^G)+(H+I*J)";
+
+            cout << "INFIX: " << infix << endl;
+
+            string postfix = infixToPostfix(infix);
+
+            cout << "POSTFIX: " << postfix << endl;
+
+            string exp;
+            cout << "Enter postfix (e.g 3 5 * 6 2 / + 4 -): ";
+            getline(cin, exp);
+
+            cout << "Result = " << evaluatePostfix(exp);
+        }
+break;
+case 8:{
+    
+  cout << "\n====== RECURSION MENU ======\n";
+        cout << "1. Factorial\n";
+        cout << "2. Fibonacci (Memoization)\n";
+        cout << "3. Tower of Hanoi\n";
+        cout << "0. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch(choice)
+        {
+            case 1:
+            { int m;
+            //int fact=1;
+                cout << "Enter number to be factorial: ";
+                cin >> m;
+
+                cout << "Factorial = " << factorial(m) << endl;
+            }
+            break;
+
+            case 2:
+            { int n;
+                cout << "Enter n: ";
+                cin >> n;
+
+                // initialize memo array
+                for(int i = 0; i <= n; i++)
+                    fib[i] = -1;
+
+                cout << "Fibonacci = " << fibonacci(n) << endl;
+            }
+            break;
+
+            case 3:
+            { int n;
+                cout << "Enter number of disks: ";
+                cin >> n;
+
+                towerOfHanoi(n, 'A', 'C', 'B');
+            }
+            break;
+
+            case 0:
+                cout << "Exiting...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+} break;
+
+default: cout<<"Guy insert correctly, by reading list\n";}
+    
+}
+while(choice!=0);
+    return 0;
+}
